@@ -41,7 +41,11 @@ const Button = ({
       disabled={disabled || isButtonLoading}
       {...props}
     >
-      {isButtonLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : leftIcon}
+      {isButtonLoading ? (
+        <span className="inline-flex items-center justify-center animate-spin">
+          <Loader2 className="w-4 h-4" />
+        </span>
+      ) : leftIcon}
       {children}
       {!isButtonLoading && rightIcon}
     </button>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, Clock, Pencil, Flag, X } from 'lucide-react';
+import { CheckCircle2, Clock, Pencil, Flag, ThumbsUp } from 'lucide-react';
 import { forumService } from '../../services/forumService';
 import useAuthStore from '../../store/authStore';
 import toast from 'react-hot-toast';
@@ -23,13 +23,36 @@ const getInitials = (name) =>
   name?.split(' ').map((n) => n[0]).join('').toUpperCase().substring(0, 2) || '?';
 
 const AnswerCard = ({ answer, isBest = false, onAnswerUpdated }) => {
-  const { user } = useAuthStore();
+  const { user, isAuthenticated } = useAuthStore();
   const isOwn = user?._id === answer.author?._id || user?.id === answer.author?._id;
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState(answer.content);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showReport, setShowReport] = useState(false);
   const [currentContent, setCurrentContent] = useState(answer.content);
+  const [upvoteCount, setUpvoteCount] = useState(answer.upvoteCount || 0);
+  const [hasUpvoted, setHasUpvoted] = useState(Boolean(answer.hasUpvoted));
+  const [isVoting, setIsVoting] = useState(false);
+
+  const handleAnswerUpvote = async () => {
+    if (!isAuthenticated) return toast.error('Please login to upvote.');
+    if (isVoting) return;
+    setIsVoting(true);
+    const prev = { upvoteCount, hasUpvoted };
+    setHasUpvoted(!hasUpvoted);
+    setUpvoteCount(hasUpvoted ? Math.max(0, upvoteCount - 1) : upvoteCount + 1);
+    try {
+      const res = await forumService.toggleAnswerUpvote(answer._id);
+      setUpvoteCount(res.data.upvoteCount);
+      setHasUpvoted(res.data.hasUpvoted);
+    } catch {
+      setHasUpvoted(prev.hasUpvoted);
+      setUpvoteCount(prev.upvoteCount);
+      toast.error('Failed to update vote.');
+    } finally {
+      setIsVoting(false);
+    }
+  };
 
   const handleEdit = async (e) => {
     e.preventDefault();
@@ -111,6 +134,21 @@ const AnswerCard = ({ answer, isBest = false, onAnswerUpdated }) => {
           </div>
 
           <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleAnswerUpvote}
+              disabled={isVoting}
+              className={cn(
+                'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer',
+                hasUpvoted
+                  ? 'bg-cyan-50 border-[#06B6D4] text-[#0891B2]'
+                  : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B] hover:border-[#06B6D4] hover:text-[#0891B2]'
+              )}
+              title="Upvote helpful answer"
+            >
+              <ThumbsUp className="w-3.5 h-3.5" />
+              <span>{upvoteCount}</span>
+            </button>
             {isOwn && !isBest && (
               <button
                 onClick={() => { setIsEditing(!isEditing); setEditContent(currentContent); }}
