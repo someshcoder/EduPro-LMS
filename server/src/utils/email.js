@@ -78,9 +78,33 @@ exports.sendKycStatusEmail = async (email, name, status, reason = '') => {
       <h2 style="color: ${isApproved ? '#10b981' : '#ef4444'};">
         KYC ${isApproved ? 'Approved ✅' : 'Rejected ❌'}
       </h2>
-      <p style="color: #94a3b8;">Hi ${name}, your KYC verification has been ${status}.</p>
-      ${!isApproved && reason ? `<p style="color: #fbbf24;">Reason: ${reason}</p>` : ''}
+      <p style="color: #94a3b8;">Hi ${escapeHtml(name)}, your KYC verification has been ${escapeHtml(status)}.</p>
+      ${!isApproved && reason ? `<p style="color: #fbbf24;">Reason: ${escapeHtml(reason)}</p>` : ''}
     </div>
   `;
   await sendEmail({ to: email, subject: `KYC ${isApproved ? 'Approved' : 'Rejected'} - CourseEarn LMS`, html });
+};
+
+exports.sendRewardCouponEmail = async (email, name, badgeLabel, discountPercent, couponCode) => {
+  const safeName = escapeHtml(name);
+  const safeBadge = escapeHtml(badgeLabel);
+  const safeCode = escapeHtml(couponCode);
+  const html = `
+    <div style="font-family: Inter, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #0f172a; color: #e2e8f0; padding: 40px; border-radius: 12px;">
+      <h1 style="color: #06b6d4; margin-top: 0;">CourseEarn LMS Rewards</h1>
+      <h2 style="color: #f8fafc;">🎉 Congratulations, ${safeName}!</h2>
+      <p style="color: #94a3b8; line-height: 1.6;">
+        You unlocked the <strong style="color: #38bdf8;">${safeBadge} Badge</strong>! Here is your exclusive <strong style="color: #34d399;">${discountPercent}% OFF</strong> reward coupon for your next course purchase or package upgrade:
+      </p>
+      <div style="background: #1e293b; border: 1px dashed #06b6d4; border-radius: 10px; padding: 20px; text-align: center; margin: 24px 0;">
+        <span style="font-family: monospace; font-size: 24px; font-weight: 800; letter-spacing: 3px; color: #f8fafc;">${safeCode}</span>
+      </div>
+      <p style="color: #64748b; font-size: 13px;">Apply this code at checkout on CourseEarn LMS.</p>
+    </div>
+  `;
+  await sendEmail({
+    to: email,
+    subject: `🎉 ${badgeLabel} Badge Unlocked — ${discountPercent}% OFF Coupon Inside!`,
+    html,
+  });
 };
