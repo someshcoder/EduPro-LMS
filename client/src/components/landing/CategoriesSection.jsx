@@ -72,7 +72,9 @@ const CategoriesSection = ({ onSelectCategory }) => {
                         </span>
                       )}
                       <div className="w-7 h-7 rounded-full bg-slate-100 group-hover:bg-[#06B6D4] group-hover:text-white flex items-center justify-center text-[#64748B] transition-all">
-                        <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                        <span className="inline-flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                          <ArrowUpRight className="w-4 h-4" />
+                        </span>
                       </div>
                     </div>
                   </div>

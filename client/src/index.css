@@ -16,8 +16,19 @@
 }
 
 @layer base {
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     box-sizing: border-box;
+  }
+
+  /* Hardware-accelerated SVG rendering and CSS animation performance */
+  svg {
+    transform-box: fill-box;
+    transform-origin: center;
+    shape-rendering: geometricPrecision;
+    backface-visibility: hidden;
   }
 
   html {
@@ -61,6 +72,7 @@
 }
 
 @layer components {
+
   /* Glass card effect (Clean Light) */
   .glass {
     background: rgba(255, 255, 255, 0.85);
@@ -125,7 +137,7 @@
   .gradient-border {
     position: relative;
     background: linear-gradient(#FFFFFF, #FFFFFF) padding-box,
-                linear-gradient(135deg, #06B6D4, #8B5CF6) border-box;
+      linear-gradient(135deg, #06B6D4, #8B5CF6) border-box;
     border: 1px solid transparent;
     border-radius: 1rem;
   }
@@ -181,6 +193,7 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -196,7 +209,8 @@
     margin: 8mm 10mm;
   }
 
-  html, body {
+  html,
+  body {
     background: #ffffff !important;
     color: #0f172a !important;
     margin: 0 !important;

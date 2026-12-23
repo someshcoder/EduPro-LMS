@@ -42,7 +42,9 @@ const BackToTop = () => {
           className="fixed bottom-6 right-6 z-40 p-3 rounded-2xl bg-white/95 hover:bg-white text-[#1E293B] shadow-xl shadow-[#06B6D4]/15 border border-slate-200 transition-all hover:scale-110 flex items-center justify-center group"
           aria-label="Back to Top"
         >
-          <ArrowUp className="w-5 h-5 text-[#06B6D4] group-hover:-translate-y-0.5 transition-transform" />
+          <span className="inline-flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-0.5">
+            <ArrowUp className="w-5 h-5 text-[#06B6D4]" />
+          </span>
         </motion.button>
       )}
     </AnimatePresence>
