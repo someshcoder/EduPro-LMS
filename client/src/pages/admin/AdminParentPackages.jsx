@@ -729,7 +729,18 @@ const AdminParentPackages = () => {
                               <div className="font-semibold text-[#1E293B]">
                                 {p.parentPackage?.name || p.course?.title || 'Course Package'}
                               </div>
-                              <div className="text-xs text-[#94A3B8]">Ref: {p.paymentRef}</div>
+                              <div className="text-xs text-[#64748B] flex flex-col gap-0.5 mt-0.5 font-mono text-[11px]">
+                                <span>Ref: {p.paymentRef}</span>
+                                {p.razorpayOrderId && (
+                                  <span className="text-[#0891B2]">Order: {p.razorpayOrderId}</span>
+                                )}
+                                {p.razorpayPaymentId && (
+                                  <span className="text-emerald-700">Payment: {p.razorpayPaymentId}</span>
+                                )}
+                                {p.razorpayRefundId && (
+                                  <span className="text-rose-600">Refund: {p.razorpayRefundId}</span>
+                                )}
+                              </div>
                             </td>
                             <td>
                               {p.itemType === 'parent_package' ? (

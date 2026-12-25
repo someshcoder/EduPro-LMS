@@ -133,7 +133,9 @@ const AdminPayouts = () => {
         >
           {isExporting ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin text-[#06B6D4]" />
+              <span className="inline-flex items-center justify-center animate-spin">
+                <Loader2 className="w-4 h-4 text-[#06B6D4]" />
+              </span>
               <span>Exporting CSV...</span>
             </>
           ) : (

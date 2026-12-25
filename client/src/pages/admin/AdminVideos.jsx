@@ -165,7 +165,9 @@ const AdminVideos = () => {
                                 {/* Thumb */}
                                 {toggleWatermarkMutation.isPending && toggleWatermarkMutation.variables?.id === video._id ? (
                                   <span className="absolute inset-0 flex items-center justify-center">
-                                    <Loader2 className="w-3 h-3 text-white animate-spin" />
+                                    <span className="inline-flex items-center justify-center animate-spin">
+                                      <Loader2 className="w-3 h-3 text-white" />
+                                    </span>
                                   </span>
                                 ) : (
                                   <span

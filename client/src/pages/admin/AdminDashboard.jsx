@@ -135,7 +135,9 @@ const AdminDashboard = () => {
             Analytics & Reports
           </Button>
           <div className="flex items-center gap-2 px-3 py-1.5 bg-[#D1FAE5] border border-emerald-200 rounded-xl text-emerald-700 text-xs font-semibold">
-            <Activity className="w-3.5 h-3.5 animate-pulse" /> Live Monitoring
+            <span className="inline-flex items-center justify-center animate-pulse">
+              <Activity className="w-3.5 h-3.5" />
+            </span> Live Monitoring
           </div>
         </div>
       </div>
