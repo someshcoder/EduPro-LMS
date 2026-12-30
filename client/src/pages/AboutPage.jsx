@@ -631,7 +631,9 @@ export default function AboutPage() {
                     className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#06B6D4] to-[#8B5CF6] hover:opacity-95 text-white font-bold text-sm sm:text-base shadow-lg shadow-cyan-500/25 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 group cursor-pointer"
                   >
                     <span>Explore Our Ecosystem</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    <span className="inline-flex items-center justify-center transition-transform duration-200 group-hover:translate-x-1">
+                      <ArrowRight className="w-4 h-4" />
+                    </span>
                   </button>
 
                   <button
@@ -951,7 +953,9 @@ export default function AboutPage() {
                       </p>
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-[#06B6D4] group-hover:text-[#8B5CF6] transition-colors">
                         <span>{card.actionLabel}</span>
-                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                        <span className="inline-flex items-center justify-center transition-transform duration-200 group-hover:translate-x-1">
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </span>
                       </div>
                     </div>
                   </motion.div>
@@ -1527,7 +1531,9 @@ export default function AboutPage() {
                   className="w-full sm:w-auto px-8 py-4 rounded-xl bg-white hover:bg-slate-50 text-[#1E293B] font-bold text-sm sm:text-base shadow-xl shadow-black/10 transition-all hover:scale-[1.03] active:scale-[0.98] flex items-center justify-center gap-2 group cursor-pointer"
                 >
                   <span>{isAuthenticated ? 'Go to Dashboard' : 'Get Started Free'}</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  <span className="inline-flex items-center justify-center transition-transform duration-200 group-hover:translate-x-1">
+                    <ArrowRight className="w-4 h-4" />
+                  </span>
                 </button>
 
                 <button

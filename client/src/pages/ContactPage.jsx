@@ -509,7 +509,19 @@ export default function ContactPage() {
                         id="contact-submit-btn"
                         className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold bg-gradient-to-r from-[#06B6D4] to-[#8B5CF6] hover:from-cyan-400 hover:to-purple-500 active:scale-[0.99] text-white shadow-md shadow-cyan-200 transition-all hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:translate-y-0 cursor-pointer"
                       >
-                        {submitting ? (<><Loader2 className="w-4 h-4 animate-spin" />Sending…</>) : (<><Send className="w-4 h-4" />Send Message</>)}
+                        {submitting ? (
+                          <>
+                            <span className="inline-flex items-center justify-center animate-spin">
+                              <Loader2 className="w-4 h-4" />
+                            </span>
+                            Sending…
+                          </>
+                        ) : (
+                          <>
+                            <Send className="w-4 h-4" />
+                            Send Message
+                          </>
+                        )}
                       </motion.button>
                     </div>
                   </form>

@@ -40,15 +40,20 @@ const InstructorsSection = ({ onExploreInstructor }) => {
             >
               <div>
                 {/* Image Container with Top Badge */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
+                <div className="relative aspect-square w-full overflow-hidden bg-slate-100">
                   <img
                     src={instructor.avatar}
                     alt={instructor.name}
+                    style={{ objectPosition: instructor.avatarPosition || '50% 15%' }}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     loading="eager"
                     decoding="async"
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80';
+                    }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-40" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-40 pointer-events-none" />
                   
                   {/* Badge */}
                   <div className="absolute top-3 left-3">

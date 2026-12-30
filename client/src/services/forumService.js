@@ -20,6 +20,7 @@ export const forumService = {
   createAnswer: (questionId, data) =>
     api.post(`${BASE}/questions/${questionId}/answers`, data),
   editAnswer: (answerId, data) => api.put(`${BASE}/answers/${answerId}`, data),
+  toggleAnswerUpvote: (answerId) => api.post(`${BASE}/answers/${answerId}/upvote`),
 
   // My activity
   getMyQuestions: (params) => api.get(`${BASE}/my/questions`, { params }),

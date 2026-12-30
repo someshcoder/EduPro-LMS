@@ -5,6 +5,7 @@ const { generateAccessToken, generateRefreshToken, verifyRefreshToken } = requir
 const { generateReferralCode } = require('../utils/referralCode');
 const { sendPasswordResetEmail, sendWelcomeEmail } = require('../utils/email');
 const { checkFraud } = require('../middleware/fraud.middleware');
+const rewardService = require('../services/reward.service');
 
 // @desc    Register user
 // @route   POST /api/auth/signup
@@ -106,6 +107,11 @@ exports.login = async (req, res) => {
 
     // Async fraud check
     checkFraud(user._id, 'multiple_logins', { ip: req.ip });
+
+    // Non-blocking Daily Login Streak Reward hook (once per IST day)
+    rewardService
+      .recordDailyLoginStreak(user._id)
+      .catch((err) => console.error('Reward login streak error:', err.message));
 
     res.json({
       success: true,

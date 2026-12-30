@@ -16,6 +16,8 @@ const certificateRoutes = require('./routes/certificate.routes');
 const forumRoutes = require('./routes/forum.routes');
 const adminForumRoutes = require('./routes/adminForum.routes');
 const parentPackageRoutes = require('./routes/parentPackage.routes');
+const paymentRoutes = require('./routes/payment.routes');
+const rewardRoutes = require('./routes/reward.routes');
 
 const app = express();
 
@@ -68,8 +70,15 @@ app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/signup', authLimiter);
 app.use('/api/auth/forgot-password', forgotPasswordLimiter);
 
-// Body parser
-app.use(express.json({ limit: '10mb' }));
+// Body parser (with rawBody retention for Razorpay webhook verification)
+app.use(
+  express.json({
+    limit: '10mb',
+    verify: (req, res, buf) => {
+      req.rawBody = buf;
+    },
+  })
+);
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Sanitize request data against NoSQL operator injection
@@ -156,6 +165,8 @@ app.use('/api/certificates', certificateRoutes);
 app.use('/api/forum', forumRoutes);
 app.use('/api/admin/forum', adminForumRoutes);
 app.use('/api/parent-packages', parentPackageRoutes);
+app.use('/api/payment', paymentRoutes);
+app.use('/api/rewards', rewardRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

@@ -130,11 +130,11 @@ const AdminPackages = () => {
                 <img
                   src={`http://localhost:5000/${pkg.thumbnail}`}
                   alt={pkg.title}
-                  className="w-full h-36 object-cover rounded-xl"
+                  className="aspect-video w-full object-contain bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl"
                 />
               )}
               {!pkg.thumbnail && (
-                <div className="w-full h-36 rounded-xl bg-gradient-to-br from-indigo-900/40 to-purple-900/40 border border-cyan-200 flex items-center justify-center">
+                <div className="aspect-video w-full rounded-xl bg-gradient-to-br from-indigo-900/40 to-purple-900/40 border border-cyan-200 flex items-center justify-center">
                   <BookOpen className="w-10 h-10 text-[#06B6D4] opacity-40" />
                 </div>
               )}

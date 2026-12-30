@@ -113,6 +113,7 @@ router.post('/questions/:id/upvote', voteLimiter, fc.toggleUpvote);
 // Answers
 router.post('/questions/:id/answers', answerLimiter, fc.createAnswer);
 router.put('/answers/:id', fc.editAnswer);
+router.post('/answers/:id/upvote', voteLimiter, fc.toggleAnswerUpvote);
 
 // My activity
 router.get('/my/questions', fc.getMyQuestions);

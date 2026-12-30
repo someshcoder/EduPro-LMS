@@ -19,6 +19,8 @@ const purchaseSchema = new mongoose.Schema(
     // Financial Breakdown
     basePrice: { type: Number, required: true },
     discountAmount: { type: Number, default: 0 },
+    couponCode: { type: String },
+    couponDiscount: { type: Number, default: 0 },
     taxableAmount: { type: Number, required: true },
     taxRate: { type: Number, default: 18 },
     taxAmount: { type: Number, required: true },
@@ -27,8 +29,21 @@ const purchaseSchema = new mongoose.Schema(
     // Payment details
     paymentMethod: { type: String, default: 'Online' },
     paymentRef: { type: String, required: true },
+    razorpayOrderId: { type: String, index: true },
+    razorpayPaymentId: { type: String, index: true },
+    razorpaySignature: { type: String },
+    razorpayRefundId: { type: String },
+    refundStatus: { type: String, enum: ['none', 'pending', 'processed', 'failed'], default: 'none' },
+    refundAmount: { type: Number, default: 0 },
     invoice: { type: mongoose.Schema.Types.ObjectId, ref: 'Invoice' },
     invoiceNumber: { type: String, required: true },
+    billingDetails: {
+      name: { type: String },
+      email: { type: String },
+      phone: { type: String },
+      address: { type: String },
+      state: { type: String },
+    },
 
     // Access Status & 1-Year Validity
     status: {

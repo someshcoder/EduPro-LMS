@@ -14,11 +14,19 @@ import {
   Award
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import useAuthStore from '../../store/authStore';
 
 const CoursePreviewModal = ({ course, isOpen, onClose, onEnroll }) => {
+  const { user } = useAuthStore();
+  const isAdmin = user?.role === 'admin';
+
   if (!isOpen || !course) return null;
 
   const handleEnrollClick = () => {
+    if (isAdmin) {
+      toast.error('Admin accounts cannot enroll in courses.');
+      return;
+    }
     onClose();
     if (onEnroll) {
       onEnroll(course);
@@ -55,11 +63,11 @@ const CoursePreviewModal = ({ course, isOpen, onClose, onEnroll }) => {
           </button>
 
           {/* Header Banner */}
-          <div className="relative aspect-[21/9] w-full bg-slate-100 overflow-hidden">
+          <div className="relative aspect-video w-full bg-slate-100 overflow-hidden">
             <img
-              src={course.image}
+              src={course.image || (course.thumbnail ? (course.thumbnail.startsWith('http') ? course.thumbnail : `http://localhost:5000/${course.thumbnail.replace(/^\//, '')}`) : 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80')}
               alt={course.title}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain bg-slate-950/5"
               onError={(e) => {
                 e.target.onerror = null;
                 e.target.src = 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80';
@@ -197,18 +205,22 @@ const CoursePreviewModal = ({ course, isOpen, onClose, onEnroll }) => {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 sm:px-5 py-3 rounded-xl border border-slate-200 hover:bg-slate-100 text-[#64748B] text-xs font-bold transition-colors flex-1 sm:flex-initial text-center"
+                  className={`px-4 sm:px-5 py-3 rounded-xl border border-slate-200 hover:bg-slate-100 text-[#64748B] text-xs font-bold transition-colors text-center ${
+                    isAdmin ? 'w-full sm:w-auto px-6' : 'flex-1 sm:flex-initial'
+                  }`}
                 >
-                  Cancel
+                  {isAdmin ? 'Close Details' : 'Cancel'}
                 </button>
-                <button
-                  type="button"
-                  onClick={handleEnrollClick}
-                  className="px-5 sm:px-7 py-3 rounded-xl bg-linear-to-r from-[#06B6D4] to-[#8B5CF6] hover:opacity-90 text-white text-xs font-bold shadow-lg shadow-[#06B6D4]/20 transition-all hover:scale-105 flex items-center justify-center gap-2 flex-1 sm:flex-initial"
-                >
-                  <span>Enroll in Course</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                {!isAdmin && (
+                  <button
+                    type="button"
+                    onClick={handleEnrollClick}
+                    className="px-5 sm:px-7 py-3 rounded-xl bg-linear-to-r from-[#06B6D4] to-[#8B5CF6] hover:opacity-90 text-white text-xs font-bold shadow-lg shadow-[#06B6D4]/20 transition-all hover:scale-105 flex items-center justify-center gap-2 flex-1 sm:flex-initial"
+                  >
+                    <span>{course.isPackage ? 'Enroll in Package' : 'Enroll in Course'}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                )}
               </div>
             </div>
 

@@ -10,6 +10,8 @@ const invoiceSchema = new mongoose.Schema(
     packageName: { type: String, required: true },
     basePrice: { type: Number, required: true },
     discountAmount: { type: Number, default: 0 },
+    couponCode: { type: String },
+    couponDiscount: { type: Number, default: 0 },
     taxableAmount: { type: Number, required: true },
     taxRate: { type: Number, default: 18 }, // GST %
     taxAmount: { type: Number, required: true }, // CGST + SGST or IGST
@@ -19,6 +21,9 @@ const invoiceSchema = new mongoose.Schema(
     totalAmount: { type: Number, required: true },
     paymentMethod: { type: String, default: 'Online' },
     paymentRef: { type: String },
+    razorpayOrderId: { type: String },
+    razorpayPaymentId: { type: String },
+    razorpayRefundId: { type: String },
     status: { type: String, enum: ['paid', 'refunded', 'cancelled'], default: 'paid' },
     billingDetails: {
       name: { type: String, required: true },

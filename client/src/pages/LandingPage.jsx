@@ -9,12 +9,12 @@ import WhyChooseUs from '../components/landing/WhyChooseUs';
 import HowItWorks from '../components/landing/HowItWorks';
 import InstructorsSection from '../components/landing/InstructorsSection';
 import TestimonialsSection from '../components/landing/TestimonialsSection';
-import FAQSection from '../components/landing/FAQSection';
 import CTASection from '../components/landing/CTASection';
 import Footer from '../components/landing/Footer';
 import CoursePreviewModal from '../components/landing/CoursePreviewModal';
 import LiveNotificationToast from '../components/landing/LiveNotificationToast';
 import BackToTop from '../components/landing/BackToTop';
+import useAuthStore from '../store/authStore';
 import toast from 'react-hot-toast';
 
 const LandingPage = () => {
@@ -25,6 +25,7 @@ const LandingPage = () => {
   // Search query propagated to Courses section
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
+  const { user } = useAuthStore();
 
   // Handlers
   const handleOpenAuth = (tab = 'login') => {
@@ -37,10 +38,26 @@ const LandingPage = () => {
   };
 
   const handleEnrollCourse = (course) => {
+    if (user?.role === 'admin') {
+      toast.error('Admin accounts cannot enroll in courses.');
+      return;
+    }
+
     setSelectedCourse(course);
-    // Direct to Auth modal or simulated checkout
-    navigate('/signup');
-    toast.success(`Selected "${course.title}". Create an account to complete enrollment!`);
+    const targetId = course.slug || course.id || course._id;
+    const isPackage = course.isPackage || Boolean(course.tier) || Boolean(course.tierOrder) || (course.courses && Array.isArray(course.courses));
+
+    if (user) {
+      if (isPackage) {
+        navigate(`/packages/${targetId}`);
+      } else {
+        navigate(`/courses/${targetId}`);
+      }
+      return;
+    }
+
+    navigate('/signup', { state: { redirectTo: isPackage ? `/packages/${targetId}` : `/courses/${targetId}` } });
+    toast.success(`Selected "${course.title || course.name}". Create an account to complete enrollment!`);
   };
 
   const handleCategorySelect = (categoryId) => {
@@ -103,8 +120,6 @@ const LandingPage = () => {
         />
 
         <TestimonialsSection />
-
-        <FAQSection />
 
         <CTASection
           onExploreClick={() => {

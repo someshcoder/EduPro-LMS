@@ -3,6 +3,8 @@ const Video = require('../models/Video');
 const Progress = require('../models/Progress');
 const User = require('../models/User');
 const { getActiveUserCourseAccess, hasCourseAccess } = require('../utils/accessControl');
+const rewardService = require('../services/reward.service');
+const { REWARD_POINTS } = require('../config/rewards');
 
 // @desc    Get all published packages (PUBLIC — no auth required, for homepage)
 // @route   GET /api/courses/public
@@ -158,23 +160,44 @@ exports.updateProgress = async (req, res) => {
     }
 
     // Add to completed videos if done
-    if (isCompleted && !progress.completedVideos.includes(videoId)) {
+    const alreadyCompleted = progress.completedVideos.some(
+      (id) => id.toString() === String(videoId)
+    );
+    const newlyCompleted = Boolean(isCompleted && !alreadyCompleted);
+    if (newlyCompleted) {
       progress.completedVideos.push(videoId);
     }
 
     // Calculate percentage
     const pkg = await Package.findById(packageId);
-    if (pkg) {
-      progress.progressPercent = Math.round((progress.completedVideos.length / pkg.totalVideos) * 100);
+    if (pkg && pkg.totalVideos > 0) {
+      progress.progressPercent = Math.min(
+        100,
+        Math.round((progress.completedVideos.length / pkg.totalVideos) * 100)
+      );
       if (progress.progressPercent >= 100) {
         progress.isCompleted = true;
-        progress.completedAt = new Date();
+        progress.completedAt = progress.completedAt || new Date();
       }
     }
 
     progress.lastWatchedVideo = videoId;
     progress.lastWatchedAt = new Date();
     await progress.save();
+
+    // Non-blocking Reward Points hook on first-time module/video completion
+    if (newlyCompleted) {
+      rewardService
+        .awardPoints({
+          userId: req.user.id,
+          activityType: 'module_complete',
+          points: REWARD_POINTS.MODULE_COMPLETE,
+          sourceKey: `video_${videoId}`,
+          description: `Completed lecture in ${pkg?.title || 'course'}`,
+          metadata: { packageId, videoId },
+        })
+        .catch((err) => console.error('Reward module hook error:', err.message));
+    }
 
     res.json({ success: true, progress });
   } catch (error) {

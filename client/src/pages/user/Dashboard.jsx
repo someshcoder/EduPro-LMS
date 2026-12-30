@@ -318,7 +318,7 @@ const Dashboard = () => {
                           <img
                             src={`http://localhost:5000/${course.thumbnail}`}
                             alt={course.title}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-contain"
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center">

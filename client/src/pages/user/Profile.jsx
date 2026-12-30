@@ -300,7 +300,9 @@ const Profile = () => {
               </div>
             ) : user?.kycStatus === 'submitted' ? (
               <div className="bg-blue-500/10 border border-blue-500/20 rounded-2xl p-8 text-center max-w-lg mx-auto">
-                <Clock className="w-16 h-16 text-blue-400 mx-auto mb-4 animate-pulse" />
+                <span className="inline-flex items-center justify-center animate-pulse mb-4">
+                  <Clock className="w-16 h-16 text-blue-400 mx-auto" />
+                </span>
                 <h3 className="text-xl font-bold text-[#1E293B] mb-2">Documents Under Review</h3>
                 <p className="text-[#64748B] text-xs leading-relaxed">
                   Your KYC documents have been submitted and are currently being reviewed by our administrative team. Verification typically takes 2-4 business hours.

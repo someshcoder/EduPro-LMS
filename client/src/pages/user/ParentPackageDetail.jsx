@@ -8,6 +8,7 @@ import {
   ArrowRight,
   ArrowLeft,
   Sparkles,
+  TrendingUp,
   Zap,
   Crown,
   ShieldCheck,
@@ -18,10 +19,13 @@ import {
   Users,
 } from 'lucide-react';
 import { parentPackageService } from '../../services/parentPackageService';
+import { paymentService } from '../../services/paymentService';
+import { openRazorpayCheckout } from '../../utils/razorpay';
 import Card, { CardBody } from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import Spinner from '../../components/common/Spinner';
 import Badge from '../../components/common/Badge';
+import CouponInput from '../../components/common/CouponInput';
 import toast from 'react-hot-toast';
 import useAuthStore from '../../store/authStore';
 
@@ -70,6 +74,7 @@ const ParentPackageDetail = () => {
   // Checkout Modal State
   const [showCheckout, setShowCheckout] = useState(false);
   const [isPurchasing, setIsPurchasing] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [billingDetails, setBillingDetails] = useState({
     name: user?.name || '',
     email: user?.email || '',
@@ -102,6 +107,7 @@ const ParentPackageDetail = () => {
       navigate('/login');
       return;
     }
+    setAppliedCoupon(null);
     setShowCheckout(true);
     setBillingDetails({
       name: user?.name || '',
@@ -115,17 +121,56 @@ const ParentPackageDetail = () => {
   const handleConfirmPurchase = async () => {
     try {
       setIsPurchasing(true);
-      const res = await parentPackageService.purchaseParentPackage({
-        parentPackageId: pkg._id,
+      const itemType = pkg.upgradeEligible ? 'package_upgrade' : 'parent_package';
+
+      const orderRes = await paymentService.createPaymentOrder({
+        itemType,
+        itemId: pkg._id,
         billingDetails,
+        couponCode: appliedCoupon?.code || undefined,
       });
 
-      toast.success(res.data.message || 'Package unlocked successfully!');
-      setShowCheckout(false);
-      await fetchPackageDetail();
+      // If 100% covered upgrade (₹0 payable amount)
+      if (orderRes.data.isZeroAmount) {
+        toast.success(orderRes.data.message || 'Access granted successfully!');
+        setShowCheckout(false);
+        await fetchPackageDetail();
+        setIsPurchasing(false);
+        return;
+      }
+
+      // Open Razorpay Checkout Modal
+      await openRazorpayCheckout({
+        orderData: orderRes.data,
+        user,
+        onSuccess: async (razorpayResponse) => {
+          try {
+            const verifyRes = await paymentService.verifyPayment({
+              razorpay_order_id: razorpayResponse.razorpay_order_id,
+              razorpay_payment_id: razorpayResponse.razorpay_payment_id,
+              razorpay_signature: razorpayResponse.razorpay_signature,
+            });
+
+            toast.success(verifyRes.data.message || 'Payment verified! Package unlocked for 1 year.');
+            setShowCheckout(false);
+            await fetchPackageDetail();
+          } catch (verifyErr) {
+            toast.error(verifyErr.response?.data?.message || 'Payment verification failed.');
+          } finally {
+            setIsPurchasing(false);
+          }
+        },
+        onFailure: (err) => {
+          toast.error(err?.description || 'Payment was declined or cancelled.');
+          setIsPurchasing(false);
+        },
+        onDismiss: () => {
+          toast('Checkout cancelled. You can retry whenever you are ready.', { icon: 'ℹ️' });
+          setIsPurchasing(false);
+        },
+      });
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Transaction failed. Please try again.');
-    } finally {
+      toast.error(err.response?.data?.message || 'Failed to initiate payment.');
       setIsPurchasing(false);
     }
   };
@@ -176,7 +221,7 @@ const ParentPackageDetail = () => {
               <img
                 src={getThumbnailUrl(pkg.thumbnail, pkg.tier)}
                 alt={pkg.name}
-                className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
+                className="w-full h-full object-contain group-hover:scale-103 transition-transform duration-500"
                 onError={(e) => {
                   e.target.onerror = null;
                   e.target.src = getThumbnailUrl(null, pkg.tier);
@@ -515,6 +560,13 @@ const ParentPackageDetail = () => {
                 </div>
               )}
 
+              {appliedCoupon && (
+                <div className="flex justify-between text-emerald-600 font-medium">
+                  <span>Reward Coupon ({appliedCoupon.code} · {appliedCoupon.discountPercent}% OFF):</span>
+                  <span>-₹{Number(appliedCoupon.couponDiscount || 0).toLocaleString('en-IN')}</span>
+                </div>
+              )}
+
               <div className="flex justify-between text-[#64748B] pt-1 border-t border-[#E2E8F0]">
                 <span>Validity Duration:</span>
                 <span className="font-semibold text-[#1E293B]">1 Full Year (365 Days)</span>
@@ -530,9 +582,10 @@ const ParentPackageDetail = () => {
                 <span className="text-sm">Final Payable Amount:</span>
                 <span className="text-xl font-extrabold text-[#06B6D4]">
                   ₹
-                  {(pkg.upgradeEligible
-                    ? pkg.upgradePrice
-                    : pkg.discountPrice || pkg.price
+                  {Math.max(
+                    0,
+                    (pkg.upgradeEligible ? pkg.upgradePrice : pkg.discountPrice || pkg.price) -
+                      (appliedCoupon?.couponDiscount || 0)
                   )?.toLocaleString('en-IN')}
                 </span>
               </div>
@@ -540,6 +593,16 @@ const ParentPackageDetail = () => {
                 *Inclusive of 18% GST (Official tax receipt generated immediately)
               </p>
             </div>
+
+            {/* Optional Reward Coupon */}
+            <CouponInput
+              itemType={pkg.upgradeEligible ? 'package_upgrade' : 'parent_package'}
+              itemId={pkg._id}
+              appliedCoupon={appliedCoupon}
+              onApplyCoupon={setAppliedCoupon}
+              onRemoveCoupon={() => setAppliedCoupon(null)}
+              disabled={isPurchasing}
+            />
 
             {/* Billing Details */}
             <div className="space-y-3">

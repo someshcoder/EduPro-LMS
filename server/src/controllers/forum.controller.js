@@ -5,6 +5,8 @@ const ForumReport = require('../models/ForumReport');
 const ForumNotification = require('../models/ForumNotification');
 const Transaction = require('../models/Transaction');
 const User = require('../models/User');
+const rewardService = require('../services/reward.service');
+const { REWARD_POINTS } = require('../config/rewards');
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -222,6 +224,18 @@ exports.createQuestion = async (req, res) => {
       }
     }
 
+    // Non-blocking LMS Reward Points hook (+25 pts for posting a community question)
+    rewardService
+      .awardPoints({
+        userId: req.user._id,
+        activityType: 'forum_question',
+        points: REWARD_POINTS.FORUM_QUESTION,
+        sourceKey: `question_${question._id}`,
+        description: `Posted forum question: "${title.trim().substring(0, 60)}"`,
+        metadata: { questionId: question._id },
+      })
+      .catch((err) => console.error('Reward forum question error:', err.message));
+
     // Notification (async, non-blocking with error catch)
     await notify(
       req.user._id,
@@ -384,6 +398,10 @@ exports.getAnswers = async (req, res) => {
     const mapAnswer = (a) => {
       const obj = a.toObject();
       obj.isOwnAnswer = userId ? a.author._id.toString() === userId : false;
+      obj.upvoteCount = a.upvoteCount ?? a.upvotes?.length ?? 0;
+      obj.hasUpvoted = userId
+        ? (a.upvotes || []).some((id) => id.toString() === userId)
+        : false;
       return obj;
     };
 
@@ -490,6 +508,54 @@ exports.editAnswer = async (req, res) => {
 
     const populated = await ForumAnswer.findById(answer._id).populate('author', 'name avatar');
     res.json({ success: true, message: 'Answer updated.', answer: populated });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+/**
+ * POST /api/forum/answers/:id/upvote
+ * Toggle peer upvote on an answer (+40 LMS Reward Points on first non-self upvote)
+ */
+exports.toggleAnswerUpvote = async (req, res) => {
+  try {
+    const answer = await ForumAnswer.findOne({ _id: req.params.id, status: 'active' });
+    if (!answer) {
+      return res.status(404).json({ success: false, message: 'Answer not found.' });
+    }
+
+    const userId = req.user._id;
+    const hasVoted = (answer.upvotes || []).some((id) => id.toString() === userId.toString());
+
+    if (hasVoted) {
+      answer.upvotes.pull(userId);
+      answer.upvoteCount = Math.max(0, (answer.upvoteCount || 1) - 1);
+    } else {
+      answer.upvotes.addToSet(userId);
+      answer.upvoteCount = answer.upvotes.length;
+    }
+
+    await answer.save();
+
+    // Award +40 LMS Reward Points to answer author on first upvote from another peer
+    if (!hasVoted && answer.author.toString() !== userId.toString()) {
+      rewardService
+        .awardPoints({
+          userId: answer.author,
+          activityType: 'answer_upvote',
+          points: REWARD_POINTS.ANSWER_UPVOTE,
+          sourceKey: `upvote_${answer._id}_${userId}`,
+          description: 'Received helpful answer upvote from a peer',
+          metadata: { answerId: answer._id, questionId: answer.question, voterId: userId },
+        })
+        .catch((err) => console.error('Reward answer upvote error:', err.message));
+    }
+
+    res.json({
+      success: true,
+      upvoteCount: answer.upvoteCount,
+      hasUpvoted: !hasVoted,
+    });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

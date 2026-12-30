@@ -137,7 +137,9 @@ const Hero = ({ onExploreClick, onStartLearning, onQuickSearch }) => {
                 className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#06B6D4] to-[#8B5CF6] hover:opacity-95 text-white font-semibold text-base shadow-lg shadow-cyan-500/25 transition-all hover:scale-[1.02] flex items-center gap-2 group cursor-pointer"
               >
                 <span>Explore All Courses</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                <span className="inline-flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5">
+                  <ArrowRight className="w-4 h-4" />
+                </span>
               </button>
             </div>
 

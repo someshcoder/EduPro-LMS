@@ -15,12 +15,34 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Handle token refresh on 401
+// Handle transient connection resets and token refresh on 401
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (!originalRequest) {
+      return Promise.reject(error);
+    }
+
+    const requestUrl = originalRequest.url || '';
+    const isTransientReset = !error.response && error.code === 'ERR_NETWORK';
+    const isRetrySafe =
+      originalRequest.method?.toLowerCase() === 'get' ||
+      requestUrl.includes('/auth/login');
+
+    // Retry once if a stale/reset TCP socket drops a safe request before response
+    if (isTransientReset && isRetrySafe && !originalRequest._networkRetry) {
+      originalRequest._networkRetry = true;
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      return api(originalRequest);
+    }
+
+    const isAuthAttempt =
+      requestUrl.includes('/auth/login') ||
+      requestUrl.includes('/auth/signup') ||
+      requestUrl.includes('/auth/refresh');
+
+    if (error.response?.status === 401 && !originalRequest._retry && !isAuthAttempt) {
       originalRequest._retry = true;
       try {
         const refreshToken = localStorage.getItem('refreshToken');

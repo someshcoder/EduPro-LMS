@@ -6,13 +6,16 @@ import {
 } from 'lucide-react';
 import { courseService } from '../../services/courseService';
 import { invoiceService } from '../../services/invoiceService';
+import { paymentService } from '../../services/paymentService';
 import { certificateService } from '../../services/certificateService';
+import { openRazorpayCheckout } from '../../utils/razorpay';
 import useAuthStore from '../../store/authStore';
 import Card, { CardBody } from '../../components/common/Card';
 import Spinner from '../../components/common/Spinner';
 import Button from '../../components/common/Button';
 import CertificateModal from '../../components/common/CertificateModal';
 import InvoiceModal from '../../components/common/InvoiceModal';
+import CouponInput from '../../components/common/CouponInput';
 import toast from 'react-hot-toast';
 
 const Watch = () => {
@@ -30,6 +33,7 @@ const Watch = () => {
   const [isVideoLoading, setIsVideoLoading] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [isPurchasing, setIsPurchasing] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [certificate, setCertificate] = useState(null);
   const [showCertModal, setShowCertModal] = useState(false);
   const [newInvoice, setNewInvoice] = useState(null);
@@ -145,23 +149,58 @@ const Watch = () => {
   const handleEnrollNow = async () => {
     setIsPurchasing(true);
     try {
-      const res = await invoiceService.purchasePackage({
-        packageId: id,
-        paymentMethod: 'Online',
+      const orderRes = await paymentService.createPaymentOrder({
+        itemType: 'course',
+        itemId: id,
         billingDetails: {
           name: user.name,
           email: user.email,
-          phone: user.phone,
+          phone: user.phone || '',
         },
+        couponCode: appliedCoupon?.code || undefined,
       });
 
-      toast.success('Enrolled successfully! Invoice generated.');
-      setNewInvoice(res.data.invoice);
-      setIsEnrolled(true);
-      fetchCourse();
+      if (orderRes.data.isZeroAmount) {
+        toast.success(orderRes.data.message || 'Enrolled successfully!');
+        setNewInvoice(orderRes.data.invoice);
+        setIsEnrolled(true);
+        fetchCourse();
+        setIsPurchasing(false);
+        return;
+      }
+
+      await openRazorpayCheckout({
+        orderData: orderRes.data,
+        user,
+        onSuccess: async (razorpayResponse) => {
+          try {
+            const verifyRes = await paymentService.verifyPayment({
+              razorpay_order_id: razorpayResponse.razorpay_order_id,
+              razorpay_payment_id: razorpayResponse.razorpay_payment_id,
+              razorpay_signature: razorpayResponse.razorpay_signature,
+            });
+
+            toast.success('Enrolled successfully via Razorpay! Course unlocked for 1 year.');
+            setNewInvoice(verifyRes.data.invoice);
+            setIsEnrolled(true);
+            fetchCourse();
+          } catch (verifyErr) {
+            toast.error(verifyErr.response?.data?.message || 'Payment verification failed.');
+          } finally {
+            setIsPurchasing(false);
+          }
+        },
+        onFailure: (err) => {
+          toast.error(err?.description || 'Payment was declined or cancelled.');
+          setIsPurchasing(false);
+        },
+        onDismiss: () => {
+          toast('Enrollment checkout cancelled.', { icon: 'ℹ️' });
+          setIsPurchasing(false);
+        },
+      });
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Enrollment failed');
-    } finally {
+      toast.error(err.response?.data?.message || 'Enrollment initiation failed');
       setIsPurchasing(false);
     }
   };
@@ -255,16 +294,35 @@ const Watch = () => {
                 </div>
 
                 {/* Pricing Box */}
-                <div className="p-6 bg-white rounded-2xl border border-[#E2E8F0] inline-block w-full max-w-md">
-                  <div className="flex items-center justify-center gap-3 mb-2">
-                    {course?.discountPrice > 0 && (
-                      <span className="text-[#94A3B8] line-through text-lg">₹{course?.price}</span>
-                    )}
-                    <span className="text-3xl font-black text-emerald-400">₹{finalPrice?.toLocaleString('en-IN')}</span>
+                <div className="p-6 bg-white rounded-2xl border border-[#E2E8F0] inline-block w-full max-w-md space-y-4">
+                  <div>
+                    <div className="flex items-center justify-center gap-3 mb-2">
+                      {(course?.discountPrice > 0 || appliedCoupon) && (
+                        <span className="text-[#94A3B8] line-through text-lg">
+                          ₹{Number(appliedCoupon ? finalPrice : course?.price)?.toLocaleString('en-IN')}
+                        </span>
+                      )}
+                      <span className="text-3xl font-black text-emerald-400">
+                        ₹
+                        {Math.max(
+                          0,
+                          (finalPrice || 0) - (appliedCoupon?.couponDiscount || 0)
+                        ).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#64748B]">Inclusive of all applicable GST & Taxes</p>
                   </div>
-                  <p className="text-xs text-[#64748B]">Inclusive of all applicable GST & Taxes</p>
 
-                  <div className="my-4 pt-4 border-t border-[#E2E8F0] text-xs text-[#64748B] space-y-1.5 text-left">
+                  <CouponInput
+                    itemType="course"
+                    itemId={id}
+                    appliedCoupon={appliedCoupon}
+                    onApplyCoupon={setAppliedCoupon}
+                    onRemoveCoupon={() => setAppliedCoupon(null)}
+                    disabled={isPurchasing}
+                  />
+
+                  <div className="pt-4 border-t border-[#E2E8F0] text-xs text-[#64748B] space-y-1.5 text-left">
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                       <span>{course?.videos?.length || 0} Full HD Video Lectures</span>
@@ -448,7 +506,9 @@ const Watch = () => {
                       {isVideoCompleted ? (
                         <CheckCircle2 className="w-5 h-5 text-emerald-400" />
                       ) : isActive ? (
-                        <PlayCircle className="w-5 h-5 text-[#06B6D4] animate-pulse" />
+                        <span className="inline-flex items-center justify-center animate-pulse">
+                          <PlayCircle className="w-5 h-5 text-[#06B6D4]" />
+                        </span>
                       ) : (
                         <Circle className="w-5 h-5 text-[#64748B]" />
                       )}

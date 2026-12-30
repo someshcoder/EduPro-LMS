@@ -120,7 +120,9 @@ const Sidebar = ({ collapsed, onToggle, mobileOpen, onCloseMobile }) => {
           className="hidden lg:flex absolute -right-3 top-20 w-6 h-6 rounded-full bg-white border border-[#E2E8F0] shadow-sm items-center justify-center text-[#64748B] hover:text-[#06B6D4] transition-colors z-10 cursor-pointer"
           aria-label="Toggle Sidebar"
         >
-          <ChevronLeft className={cn('w-3.5 h-3.5 transition-transform duration-300', collapsed && 'rotate-180')} />
+          <span className={cn('inline-flex items-center justify-center transition-transform duration-300', collapsed && 'rotate-180')}>
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </span>
         </button>
 
         {/* Nav items */}

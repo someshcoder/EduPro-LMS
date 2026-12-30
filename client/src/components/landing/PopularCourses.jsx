@@ -167,6 +167,7 @@ const FALLBACK_PARENT_PACKAGES = [
 const PopularCourses = ({ onPreviewCourse, onEnrollCourse, externalSearchQuery }) => {
   const navigate = useNavigate();
   const { user } = useAuthStore();
+  const isAdmin = user?.role === 'admin';
   const [selectedTierFilter, setSelectedTierFilter] = useState('all');
   const [searchFilter, setSearchFilter] = useState('');
 
@@ -216,8 +217,16 @@ const PopularCourses = ({ onPreviewCourse, onEnrollCourse, externalSearchQuery }
   }, [parentPackagesList, selectedTierFilter, searchFilter]);
 
   const handleEnrollClick = (pkg) => {
+    if (isAdmin) {
+      toast.error('Admin accounts cannot enroll in courses.');
+      return;
+    }
+
     if (onEnrollCourse) {
       onEnrollCourse({
+        ...pkg,
+        isPackage: true,
+        tier: pkg.tier,
         id: pkg._id,
         _id: pkg._id,
         title: pkg.name,
@@ -228,7 +237,7 @@ const PopularCourses = ({ onPreviewCourse, onEnrollCourse, externalSearchQuery }
 
     if (!user) {
       toast('Create an account or login to enroll in this package!', { icon: '🚀' });
-      navigate('/signup');
+      navigate('/signup', { state: { redirectTo: `/packages/${pkg.slug || pkg._id}` } });
       return;
     }
 
@@ -238,11 +247,32 @@ const PopularCourses = ({ onPreviewCourse, onEnrollCourse, externalSearchQuery }
   const handleDetailsClick = (pkg) => {
     if (onPreviewCourse) {
       onPreviewCourse({
+        ...pkg,
+        isPackage: true,
+        tier: pkg.tier,
         id: pkg._id,
         _id: pkg._id,
         title: pkg.name,
+        name: pkg.name,
         description: pkg.description,
         price: pkg.discountPrice || pkg.price,
+        originalPrice: pkg.price,
+        image: getThumbnailUrl(pkg.thumbnail, pkg.tier),
+        thumbnail: pkg.thumbnail,
+        category: TIER_BADGES[pkg.tier] || 'Flagship Package',
+        level: pkg.badge || 'Foundation to Pro',
+        duration: `${pkg.courses?.length || 0} Complete Courses`,
+        totalLessons: pkg.courses?.length || 0,
+        rating: 4.95,
+        reviewsCount: '250+',
+        studentsCount: '10,000+',
+        curriculum: pkg.courses?.map((c, i) => `Course ${i + 1}: ${c.title || c.name || `Course Track ${i + 1}`}`) || [],
+        features: pkg.highlights && pkg.highlights.length > 0 ? pkg.highlights : [
+          'Full 1-Year Access with continuous updates',
+          'Official Verifiable Certificate of Completion',
+          'Direct Level 1 & Indirect Level 2 Affiliate Eligibility',
+          'Access to all included modular courses and capstone projects'
+        ],
       });
       return;
     }
@@ -394,7 +424,7 @@ const PopularCourses = ({ onPreviewCourse, onEnrollCourse, externalSearchQuery }
                         <img
                           src={getThumbnailUrl(pkg.thumbnail)}
                           alt={pkg.name}
-                          className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
+                          className="w-full h-full object-contain group-hover:scale-103 transition-transform duration-500"
                         />
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-cyan-50/50">
@@ -492,23 +522,27 @@ const PopularCourses = ({ onPreviewCourse, onEnrollCourse, externalSearchQuery }
                     </div>
 
                     {/* Action Buttons */}
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className={isAdmin ? 'flex' : 'grid grid-cols-2 gap-3'}>
                       <button
                         type="button"
                         onClick={() => handleDetailsClick(pkg)}
-                        className="px-4 py-3 rounded-xl text-xs sm:text-sm font-bold text-[#1E293B] bg-slate-100 hover:bg-slate-200 border border-slate-300/80 transition-all cursor-pointer text-center"
+                        className={`px-4 py-3 rounded-xl text-xs sm:text-sm font-bold text-[#1E293B] bg-slate-100 hover:bg-slate-200 border border-slate-300/80 transition-all cursor-pointer text-center ${
+                          isAdmin ? 'w-full' : ''
+                        }`}
                       >
                         View Details
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => handleEnrollClick(pkg)}
-                        className="px-4 py-3 rounded-xl text-xs sm:text-sm font-bold text-white bg-linear-to-r from-[#06B6D4] to-[#8B5CF6] hover:opacity-95 shadow-md shadow-cyan-200 transition-all hover:scale-[1.02] cursor-pointer text-center flex items-center justify-center gap-1.5"
-                      >
-                        <span>Enroll Now</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
+                      {!isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => handleEnrollClick(pkg)}
+                          className="px-4 py-3 rounded-xl text-xs sm:text-sm font-bold text-white bg-linear-to-r from-[#06B6D4] to-[#8B5CF6] hover:opacity-95 shadow-md shadow-cyan-200 transition-all hover:scale-[1.02] cursor-pointer text-center flex items-center justify-center gap-1.5"
+                        >
+                          <span>Enroll Now</span>
+                          <ArrowRight className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </motion.div>

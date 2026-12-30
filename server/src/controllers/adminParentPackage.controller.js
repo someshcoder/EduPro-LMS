@@ -4,6 +4,7 @@ const Purchase = require('../models/Purchase');
 const User = require('../models/User');
 const Invoice = require('../models/Invoice');
 const Transaction = require('../models/Transaction');
+const paymentService = require('../services/payment.service');
 const { getActiveUserCourseAccess, syncUserEnrolledPackages } = require('../utils/accessControl');
 
 /**
@@ -453,12 +454,22 @@ exports.getAllPurchases = async (req, res) => {
 };
 
 /**
- * @desc    Refund or Cancel a Purchase (With recalculation of user access)
+ * @desc    Refund or Cancel a Purchase (With recalculation of user access & Razorpay API)
  * @route   POST /api/admin/purchases/:id/refund
  */
 exports.refundOrCancelPurchase = async (req, res) => {
   try {
     const { action = 'refund', adminRemarks = '' } = req.body;
+
+    if (action === 'refund') {
+      const result = await paymentService.processAdminRefund({
+        purchaseId: req.params.id,
+        adminRemarks,
+      });
+      return res.json(result);
+    }
+
+    // Cancellation workflow (for non-financial cancellations)
     const purchase = await Purchase.findById(req.params.id)
       .populate('user', 'name email')
       .populate('parentPackage', 'name')
@@ -475,48 +486,37 @@ exports.refundOrCancelPurchase = async (req, res) => {
       });
     }
 
-    const newStatus = action === 'cancel' ? 'cancelled' : 'refunded';
-    purchase.status = newStatus;
+    purchase.status = 'cancelled';
     purchase.adminRemarks = adminRemarks;
-
-    if (newStatus === 'refunded') {
-      purchase.refundedAt = new Date();
-    } else {
-      purchase.cancelledAt = new Date();
-    }
-
+    purchase.cancelledAt = new Date();
     await purchase.save();
 
-    // Also update invoice status if exists
     if (purchase.invoice) {
-      await Invoice.findByIdAndUpdate(purchase.invoice, { status: newStatus });
+      await Invoice.findByIdAndUpdate(purchase.invoice, { status: 'cancelled' });
     }
 
-    // Record refund/cancellation transaction
     await Transaction.create({
       user: purchase.user._id,
       type: 'refund',
       amount: purchase.totalAmount,
-      description: `${action === 'cancel' ? 'Cancellation' : 'Refund'} of ${
+      description: `Cancellation of ${
         purchase.parentPackage?.name || purchase.course?.title || 'Enrollment'
       }`,
       reference: purchase.invoiceNumber,
       status: 'completed',
     });
 
-    // Recalculate and synchronize user's active courses!
-    // Access rule: Only courses solely granted by this refunded purchase are revoked.
-    // If another valid purchase independently grants the same course, access remains ACTIVE.
     const activeCourseIds = await syncUserEnrolledPackages(purchase.user._id);
 
     res.json({
       success: true,
-      message: `Purchase ${newStatus} successfully! User access recalculated (${activeCourseIds.length} course(s) remain active).`,
+      message: `Purchase cancelled successfully! User access recalculated (${activeCourseIds.length} course(s) remain active).`,
       purchase,
       remainingActiveCoursesCount: activeCourseIds.length,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    const status = error.statusCode || 500;
+    res.status(status).json({ success: false, message: error.message });
   }
 };
 

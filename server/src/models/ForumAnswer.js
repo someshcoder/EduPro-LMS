@@ -24,6 +24,10 @@ const forumAnswerSchema = new mongoose.Schema(
       },
     ],
 
+    // Peer upvotes
+    upvotes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    upvoteCount: { type: Number, default: 0 },
+
     // Status: active, hidden, deleted
     status: { type: String, enum: ['active', 'hidden', 'deleted'], default: 'active' },
   },
