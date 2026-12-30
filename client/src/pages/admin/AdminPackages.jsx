@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, Plus, Pencil, Trash2, X, Package, AlertCircle } from 'lucide-react';
 import { adminService } from '../../services/adminService';
+import { getMediaUrl } from '../../services/api';
 import toast from 'react-hot-toast';
 
 const emptyForm = { title: '', description: '', price: '', level1Percent: 30, level2Percent: 10, isPublished: false };
@@ -128,7 +129,7 @@ const AdminPackages = () => {
               </div>
               {pkg.thumbnail && (
                 <img
-                  src={`http://localhost:5000/${pkg.thumbnail}`}
+                  src={getMediaUrl(pkg.thumbnail)}
                   alt={pkg.title}
                   className="aspect-video w-full object-contain bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl"
                 />

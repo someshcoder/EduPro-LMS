@@ -20,6 +20,7 @@ import {
 import { parentPackageService } from '../../services/parentPackageService';
 import { paymentService } from '../../services/paymentService';
 import { openRazorpayCheckout } from '../../utils/razorpay';
+import { getMediaUrl } from '../../services/api';
 import Card, { CardBody } from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import Spinner from '../../components/common/Spinner';
@@ -526,7 +527,7 @@ const ParentPackages = () => {
                       <div className="w-24 sm:w-28 aspect-video rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center text-[#06B6D4] shrink-0 overflow-hidden">
                         {pkg.thumbnail ? (
                           <img
-                            src={pkg.thumbnail.startsWith('http') ? pkg.thumbnail : `http://localhost:5000/${pkg.thumbnail}`}
+                            src={getMediaUrl(pkg.thumbnail)}
                             alt={pkg.name}
                             className="w-full h-full object-contain"
                           />

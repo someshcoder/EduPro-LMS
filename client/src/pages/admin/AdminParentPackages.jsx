@@ -24,6 +24,7 @@ import {
   UserCheck,
   Filter,
 } from 'lucide-react';
+import { getMediaUrl } from '../../services/api';
 import { adminService } from '../../services/adminService';
 import Card, { CardBody, CardHeader } from '../../components/common/Card';
 import Button from '../../components/common/Button';
@@ -252,7 +253,7 @@ const AdminParentPackages = () => {
       level2Percent: pkg.commissionRules?.level2Percent ?? 10,
     });
     setThumbnailFile(null);
-    setThumbnailPreview(pkg.thumbnail ? (pkg.thumbnail.startsWith('http') ? pkg.thumbnail : `http://localhost:5000/${pkg.thumbnail}`) : '');
+    setThumbnailPreview(pkg.thumbnail ? getMediaUrl(pkg.thumbnail) : '');
     setShowEditModal(true);
   };
 
@@ -474,7 +475,7 @@ const AdminParentPackages = () => {
                       <div className="aspect-video w-full rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] overflow-hidden mb-3 relative">
                         {pkg.thumbnail ? (
                           <img
-                            src={pkg.thumbnail.startsWith('http') ? pkg.thumbnail : `http://localhost:5000/${pkg.thumbnail}`}
+                            src={getMediaUrl(pkg.thumbnail)}
                             alt={pkg.name}
                             className="w-full h-full object-cover"
                           />
@@ -1109,7 +1110,7 @@ const AdminParentPackages = () => {
                       <div className="w-12 h-9 rounded-lg bg-[#F1F5F9] border border-[#CBD5E1] overflow-hidden shrink-0">
                         {course.thumbnail ? (
                           <img
-                            src={`http://localhost:5000/${course.thumbnail}`}
+                            src={getMediaUrl(course.thumbnail)}
                             alt={course.title}
                             className="w-full h-full object-cover"
                           />

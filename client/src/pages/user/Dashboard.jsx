@@ -12,6 +12,7 @@ import { courseService } from '../../services/courseService';
 import { affiliateService } from '../../services/affiliateService';
 import { certificateService } from '../../services/certificateService';
 import { parentPackageService } from '../../services/parentPackageService';
+import { getMediaUrl } from '../../services/api';
 import Card, { CardBody, CardHeader } from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import Spinner from '../../components/common/Spinner';
@@ -316,7 +317,7 @@ const Dashboard = () => {
                       <div className="aspect-video w-full bg-[#F1F5F9] relative overflow-hidden rounded-t-2xl">
                         {course.thumbnail ? (
                           <img
-                            src={`http://localhost:5000/${course.thumbnail}`}
+                            src={getMediaUrl(course.thumbnail)}
                             alt={course.title}
                             className="w-full h-full object-contain"
                           />

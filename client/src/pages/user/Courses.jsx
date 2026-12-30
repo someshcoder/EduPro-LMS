@@ -15,6 +15,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { courseService } from '../../services/courseService';
+import { getMediaUrl } from '../../services/api';
 import Card, { CardBody } from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import Spinner from '../../components/common/Spinner';
@@ -215,7 +216,7 @@ const Courses = () => {
                 <div className="aspect-video bg-[#F1F5F9] relative overflow-hidden">
                   {course.thumbnail ? (
                     <img
-                      src={`http://localhost:5000/${course.thumbnail}`}
+                      src={getMediaUrl(course.thumbnail)}
                       alt={course.title}
                       className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                     />

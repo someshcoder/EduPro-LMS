@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Video, Upload, Trash2, AlertCircle, X, Play, Eye, Clock, Loader2 } from 'lucide-react';
 import { adminService } from '../../services/adminService';
+import { getMediaUrl } from '../../services/api';
 import toast from 'react-hot-toast';
 
 
@@ -349,7 +350,7 @@ const AdminVideos = () => {
             </div>
             <div className="bg-black">
               <video
-                src={`http://localhost:5000/${previewVideo.videoUrl}`}
+                src={getMediaUrl(previewVideo.videoUrl)}
                 controls
                 className="w-full max-h-[60vh]"
                 controlsList="nodownload"

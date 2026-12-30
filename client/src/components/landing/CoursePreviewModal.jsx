@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import useAuthStore from '../../store/authStore';
+import { getMediaUrl } from '../../services/api';
 
 const CoursePreviewModal = ({ course, isOpen, onClose, onEnroll }) => {
   const { user } = useAuthStore();
@@ -65,7 +66,7 @@ const CoursePreviewModal = ({ course, isOpen, onClose, onEnroll }) => {
           {/* Header Banner */}
           <div className="relative aspect-video w-full bg-slate-100 overflow-hidden">
             <img
-              src={course.image || (course.thumbnail ? (course.thumbnail.startsWith('http') ? course.thumbnail : `http://localhost:5000/${course.thumbnail.replace(/^\//, '')}`) : 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80')}
+              src={course.image || (course.thumbnail ? getMediaUrl(course.thumbnail) : 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80')}
               alt={course.title}
               className="w-full h-full object-contain bg-slate-950/5"
               onError={(e) => {

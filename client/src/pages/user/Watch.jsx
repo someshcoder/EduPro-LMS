@@ -9,6 +9,7 @@ import { invoiceService } from '../../services/invoiceService';
 import { paymentService } from '../../services/paymentService';
 import { certificateService } from '../../services/certificateService';
 import { openRazorpayCheckout } from '../../utils/razorpay';
+import { getMediaUrl } from '../../services/api';
 import useAuthStore from '../../store/authStore';
 import Card, { CardBody } from '../../components/common/Card';
 import Spinner from '../../components/common/Spinner';
@@ -231,7 +232,7 @@ const Watch = () => {
   
   // Clean forward slash URL
   const videoUrlRaw = videoData?.video?.videoUrl;
-  const cleanVideoUrl = videoUrlRaw ? `http://localhost:5000/${videoUrlRaw.replace(/\\/g, '/')}` : null;
+  const cleanVideoUrl = videoUrlRaw ? getMediaUrl(videoUrlRaw) : null;
 
   const currentIndex = course?.videos?.findIndex((v) => v._id === activeVideo?._id) ?? -1;
   const hasPrev = currentIndex > 0;

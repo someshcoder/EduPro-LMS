@@ -1,6 +1,17 @@
 import axios from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+export const API_BASE = API_URL.replace(/\/api\/?$/, '');
+
+/**
+ * Resolve a server-relative media path (e.g. uploads/...) against the backend origin.
+ */
+export const getMediaUrl = (mediaPath) => {
+  if (!mediaPath) return '';
+  if (/^https?:\/\//i.test(mediaPath)) return mediaPath;
+  const normalized = mediaPath.replace(/\\/g, '/').replace(/^\/+/, '');
+  return `${API_BASE}/${normalized}`;
+};
 
 const api = axios.create({
   baseURL: API_URL,
