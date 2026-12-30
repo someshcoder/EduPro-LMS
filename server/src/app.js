@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const path = require('path');
 require('dotenv').config();
 
@@ -20,6 +20,9 @@ const paymentRoutes = require('./routes/payment.routes');
 const rewardRoutes = require('./routes/reward.routes');
 
 const app = express();
+
+// Trust single reverse proxy hop (Hostinger/LiteSpeed/Nginx) so rate-limit uses real client IP
+app.set('trust proxy', 1);
 
 // Security headers
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
