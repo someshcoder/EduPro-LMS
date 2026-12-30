@@ -87,7 +87,7 @@ exports.createAdminParentPackage = async (req, res) => {
 
     let thumbnail = req.body.thumbnail || '';
     if (req.file) {
-      thumbnail = req.file.path.replace(/\\/g, '/');
+      thumbnail = require('../utils/uploadPath').toPublicUploadPath(req.file);
     }
 
     let parsedHighlights = [];
@@ -179,7 +179,7 @@ exports.updateAdminParentPackage = async (req, res) => {
     if (isPublished !== undefined) pkg.isPublished = isPublished === true || isPublished === 'true';
 
     if (req.file) {
-      pkg.thumbnail = req.file.path.replace(/\\/g, '/');
+      pkg.thumbnail = require('../utils/uploadPath').toPublicUploadPath(req.file);
     } else if (req.body.thumbnail !== undefined) {
       pkg.thumbnail = req.body.thumbnail;
     }

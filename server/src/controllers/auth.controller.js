@@ -239,10 +239,11 @@ exports.submitKyc = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Please upload all required documents.' });
     }
 
+    const { toPublicUploadPath } = require('../utils/uploadPath');
     user.kycDocuments = {
-      aadharFront: files.aadharFront[0].path.replace(/\\/g, '/'),
-      aadharBack: files.aadharBack[0].path.replace(/\\/g, '/'),
-      panCard: files.panCard[0].path.replace(/\\/g, '/'),
+      aadharFront: toPublicUploadPath(files.aadharFront[0]),
+      aadharBack: toPublicUploadPath(files.aadharBack[0]),
+      panCard: toPublicUploadPath(files.panCard[0]),
     };
     user.kycStatus = 'submitted';
     user.kycSubmittedAt = new Date();

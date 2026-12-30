@@ -112,6 +112,8 @@ exports.updateKycStatus = async (req, res) => {
   }
 };
 
+const { toPublicUploadPath } = require('../utils/uploadPath');
+
 // ==================== PACKAGE MANAGEMENT ====================
 
 // @desc    Create package
@@ -119,7 +121,7 @@ exports.updateKycStatus = async (req, res) => {
 exports.createPackage = async (req, res) => {
   try {
     const pkgData = { ...req.body, createdBy: req.user.id };
-    if (req.file) pkgData.thumbnail = req.file.path.replace(/\\/g, '/');
+    if (req.file) pkgData.thumbnail = toPublicUploadPath(req.file);
     const pkg = await Package.create(pkgData);
     res.status(201).json({ success: true, message: 'Package created!', package: pkg });
   } catch (error) {
@@ -132,7 +134,7 @@ exports.createPackage = async (req, res) => {
 exports.updatePackage = async (req, res) => {
   try {
     const updateData = { ...req.body };
-    if (req.file) updateData.thumbnail = req.file.path.replace(/\\/g, '/');
+    if (req.file) updateData.thumbnail = toPublicUploadPath(req.file);
     const pkg = await Package.findByIdAndUpdate(req.params.id, updateData, { new: true, runValidators: true });
     if (!pkg) return res.status(404).json({ success: false, message: 'Package not found.' });
     res.json({ success: true, message: 'Package updated!', package: pkg });
@@ -180,7 +182,7 @@ exports.uploadVideo = async (req, res) => {
     const video = await Video.create({
       title,
       description,
-      videoUrl: req.file.path.replace(/\\/g, '/'),
+      videoUrl: toPublicUploadPath(req.file),
       package: packageId,
       order: Math.max(0, parseInt(order, 10) || 0),
       watermarkEnabled: watermarkEnabled !== 'false',

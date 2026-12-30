@@ -1,18 +1,11 @@
 const multer = require('multer');
 const path = require('path');
-const fs = require('fs');
-
-// Ensure upload directories exist
-const ensureDir = (dir) => {
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-};
+const { ensureUploadSubdir } = require('../utils/uploadPath');
 
 // Storage for KYC documents
 const kycStorage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const dir = 'uploads/kyc';
-    ensureDir(dir);
-    cb(null, dir);
+    cb(null, ensureUploadSubdir('kyc'));
   },
   filename: (req, file, cb) => {
     const uniqueName = `${Date.now()}-${req.user.id}${path.extname(file.originalname)}`;
@@ -23,9 +16,7 @@ const kycStorage = multer.diskStorage({
 // Storage for course videos
 const videoStorage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const dir = 'uploads/videos';
-    ensureDir(dir);
-    cb(null, dir);
+    cb(null, ensureUploadSubdir('videos'));
   },
   filename: (req, file, cb) => {
     const uniqueName = `${Date.now()}-${Math.random().toString(36).substring(7)}${path.extname(file.originalname)}`;
@@ -43,9 +34,7 @@ const generateSafeFileName = (originalname) => {
 // Storage for course resources (PDFs, docs)
 const resourceStorage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const dir = 'uploads/resources';
-    ensureDir(dir);
-    cb(null, dir);
+    cb(null, ensureUploadSubdir('resources'));
   },
   filename: (req, file, cb) => {
     cb(null, generateSafeFileName(file.originalname));
@@ -55,9 +44,7 @@ const resourceStorage = multer.diskStorage({
 // Storage for package thumbnails
 const thumbnailStorage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const dir = 'uploads/thumbnails';
-    ensureDir(dir);
-    cb(null, dir);
+    cb(null, ensureUploadSubdir('thumbnails'));
   },
   filename: (req, file, cb) => {
     cb(null, generateSafeFileName(file.originalname));

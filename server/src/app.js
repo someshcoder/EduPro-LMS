@@ -5,6 +5,7 @@ const morgan = require('morgan');
 const { rateLimit } = require('express-rate-limit');
 const path = require('path');
 require('dotenv').config();
+const { getUploadRoot } = require('./utils/uploadPath');
 
 const authRoutes = require('./routes/auth.routes');
 const courseRoutes = require('./routes/course.routes');
@@ -151,11 +152,11 @@ app.use(
       return res.status(401).json({ success: false, message: 'Invalid or expired authentication token.' });
     }
   },
-  express.static(path.join(process.cwd(), 'uploads/kyc'))
+  express.static(path.join(getUploadRoot(), 'kyc'))
 );
 
 // Static files (uploaded media: thumbnails, videos, forum attachments, resources)
-app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+app.use('/uploads', express.static(getUploadRoot()));
 
 // Routes
 app.use('/api/auth', authRoutes);

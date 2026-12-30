@@ -2,20 +2,15 @@ const express = require('express');
 const router = express.Router();
 const { rateLimit } = require('express-rate-limit');
 const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
 
 const { protect } = require('../middleware/auth.middleware');
 const fc = require('../controllers/forum.controller');
+const { ensureUploadSubdir } = require('../utils/uploadPath');
 
 // ─── Forum attachment upload ──────────────────────────────────────────────────
-const ensureDir = (dir) => { if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true }); };
-
 const forumStorage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const dir = 'uploads/forum';
-    ensureDir(dir);
-    cb(null, dir);
+    cb(null, ensureUploadSubdir('forum'));
   },
   filename: (req, file, cb) => {
     const safe = file.originalname.replace(/[^a-zA-Z0-9.\-_]/g, '_');
