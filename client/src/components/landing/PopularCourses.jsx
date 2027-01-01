@@ -66,8 +66,8 @@ const FALLBACK_PARENT_PACKAGES = [
     tagline: 'The Digital Foundations',
     description: 'The definitive foundation for your digital journey. Master modern website creation, blogging, Google business profiles, WordPress, and freelancing skills to launch your career.',
     badge: 'Foundation',
-    price: 2000,
-    discountPrice: 2000,
+    price: 799,
+    discountPrice: 799,
     thumbnail: 'uploads/thumbnails/1795284230564-srclfm-Starter_Package.png',
     courses: [
       { title: 'WordPress Website Creation' },
@@ -92,8 +92,8 @@ const FALLBACK_PARENT_PACKAGES = [
     tagline: 'Traffic & Social Media Mastery',
     description: 'Scale your audience and engagement with proven traffic generation frameworks. Master Instagram growth, YouTube production, Quora organic authority, UI/UX, and Email Marketing.',
     badge: 'Most Popular',
-    price: 4000,
-    discountPrice: 4000,
+    price: 1599,
+    discountPrice: 1599,
     thumbnail: 'uploads/thumbnails/1795123939135-57s7ne-Intermediate_Package-2.png',
     courses: [
       { title: 'YouTube Marketing' },
@@ -119,8 +119,8 @@ const FALLBACK_PARENT_PACKAGES = [
     tagline: 'Performance & Paid Ads Pro',
     description: 'Master data-driven advertising and high-converting performance campaigns. Dominate Google Search, Google Shopping, Display Network, and Facebook Pixel conversion funnels.',
     badge: 'Pro Marketer',
-    price: 6000,
-    discountPrice: 6000,
+    price: 2199,
+    discountPrice: 2199,
     thumbnail: 'uploads/thumbnails/1795284264181-1p9erc-Advance_Package-3.png',
     courses: [
       { title: 'Google Search Ads' },
@@ -145,8 +145,8 @@ const FALLBACK_PARENT_PACKAGES = [
     tagline: 'Mega Business Masterclass',
     description: 'The all-inclusive master pass for serious builders and entrepreneurs. Includes every single course, advanced growth hacks, full affiliate ecosystem access, and VIP priority.',
     badge: 'All-In-One Value',
-    price: 8000,
-    discountPrice: 8000,
+    price: 3199,
+    discountPrice: 3199,
     thumbnail: 'uploads/thumbnails/1795284319445-gwv04t-Ultimate_Package-4.png',
     courses: [
       { title: 'Growth Hack Strategies' },
